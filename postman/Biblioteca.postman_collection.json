@@ -1,0 +1,13 @@
+{
+  "info": {"name":"Biblioteca Universitaria API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable":[{"key":"baseUrl","value":"http://localhost:8081"},{"key":"token","value":""},{"key":"usuarioId","value":"1"},{"key":"libroId","value":"1"},{"key":"prestamoId","value":"1"}],
+  "item":[
+    {"name":"Registro usuario","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/api/auth/registro","body":{"mode":"raw","raw":"{\"username\":\"estudiante01\",\"password\":\"ClaveSegura123\",\"nombre\":\"Estudiante Demo\",\"correo\":\"estudiante01@universidad.edu\"}"}},"event":[{"listen":"test","script":{"exec":["if (pm.response.code === 201) pm.collectionVariables.set('token', pm.response.json().token);"]}}]},
+    {"name":"Login admin","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/api/auth/login","body":{"mode":"raw","raw":"{\"username\":\"admin\",\"password\":\"Admin123!\"}"}},"event":[{"listen":"test","script":{"exec":["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);"]}}]},
+    {"name":"Catálogo público","request":{"method":"GET","url":"{{baseUrl}}/api/libros"}},
+    {"name":"Crear libro (ADMIN)","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/api/libros","body":{"mode":"raw","raw":"{\"titulo\":\"Clean Code\",\"autor\":\"Robert C. Martin\",\"isbn\":\"9780132350884\",\"editorial\":\"Prentice Hall\",\"anioPublicacion\":2008,\"ejemplares\":3}"}},"event":[{"listen":"test","script":{"exec":["if (pm.response.code === 201) pm.collectionVariables.set('libroId', pm.response.json().id);"]}}]},
+    {"name":"Registrar préstamo (ADMIN)","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/api/prestamos","body":{"mode":"raw","raw":"{\"libroId\":{{libroId}},\"usuarioId\":{{usuarioId}}}"}},"event":[{"listen":"test","script":{"exec":["if (pm.response.code === 201) pm.collectionVariables.set('prestamoId', pm.response.json().id);"]}}]},
+    {"name":"Mis préstamos","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/prestamos/mios"}},
+    {"name":"Registrar devolución (ADMIN)","request":{"method":"PATCH","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/prestamos/{{prestamoId}}/devolucion"}}
+  ]
+}
