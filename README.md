@@ -43,6 +43,34 @@ La primera ejecución puede tardar mientras Maven descarga las dependencias. Cua
 
 Abre [Swagger UI](http://localhost:8081/swagger-ui.html). Desde allí puedes revisar los endpoints y enviar solicitudes. Para las rutas protegidas, usa **Authorize** y pega el JWT que recibas al iniciar sesión.
 
+> ⚠️ **Advertencia: si la base de datos no arranca**
+>
+> Si `docker compose up -d postgres` muestra un error, revisa estos casos:
+>
+> | Mensaje de error | Causa | Solución |
+> |---|---|---|
+> | `port is already allocated` o `Only one usage of each socket address` | Otro programa usa el puerto `5450` | Usar otro puerto (ver abajo) |
+> | `container name "/biblioteca-postgres" is already in use` | Quedó un contenedor anterior con ese nombre | `docker rm -f biblioteca-postgres` y repetir el comando |
+> | `Cannot connect to the Docker daemon` | Docker Desktop no está abierto | Abrir Docker Desktop, esperar a que inicie y repetir |
+>
+> **Cambiar el puerto de la base de datos** (ejemplo con `5460`, y la API en `8090`):
+>
+> ```powershell
+> docker compose down
+> $env:DB_PORT = "5460"
+> $env:DB_URL = "jdbc:postgresql://localhost:5460/biblioteca_db"
+> $env:PORT = "8090"
+> docker compose up -d postgres
+> .\mvnw.cmd spring-boot:run
+> ```
+>
+> En ese caso Swagger queda en `http://localhost:8090/swagger-ui.html`.
+>
+> El PostgreSQL instalado en Windows usa el puerto `5432`, por lo que **no** debería chocar con este proyecto.
+⚠️ Dos cosas importantes
+Ese texto asume que ya cambiaste la línea del docker-compose.yml a "${DB_PORT:-5450}:5432". Sin ese cambio, DB_PORT no hace nada.
+Los mensajes de error de la tabla son los más comunes, pero no los probamos todos. Si te acuerdas de qué decía tu error real, dímelo y lo ajusto para que sea exacto.
+
 ### 6. Probar el flujo básico
 
 1. En Postman importa `postman/Biblioteca.postman_collection.json`.
